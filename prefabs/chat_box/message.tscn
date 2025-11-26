@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://d0ac6dwq2cxyb"]
+
+[ext_resource type="FontFile" uid="uid://cc3hoy6hbm7pi" path="res://assets/fonts/diffusion-regular.ttf" id="1_w2gef"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_uqaso"]
+font = ExtResource("1_w2gef")
+font_size = 12
+outline_size = 1
+
+[node name="Message" type="Label"]
+text = "test"
+label_settings = SubResource("LabelSettings_uqaso")

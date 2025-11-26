@@ -1,0 +1,93 @@
+[gd_scene load_steps=7 format=3 uid="uid://bgxptibkwsuar"]
+
+[ext_resource type="Script" uid="uid://cs6xfnrcofvdk" path="res://prefabs/chat_box/chat_box.gd" id="1_bpjui"]
+[ext_resource type="PackedScene" uid="uid://d0ac6dwq2cxyb" path="res://prefabs/chat_box/message.tscn" id="2_bme6k"]
+[ext_resource type="LabelSettings" uid="uid://bqv04eadhvgl" path="res://assets/themes/labels.tres" id="3_a11lj"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_bpjui"]
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_a11lj"]
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bme6k"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0.23921569)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="ChatBox" type="MarginContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+script = ExtResource("1_bpjui")
+message = ExtResource("2_bme6k")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StatusLabel" type="Label" parent="VBoxContainer/HBoxContainer/HBoxContainer"]
+layout_mode = 2
+text = "Status:"
+label_settings = ExtResource("3_a11lj")
+
+[node name="StatusValue" type="Label" parent="VBoxContainer/HBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("LabelSettings_bpjui")
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InLobbyLabel" type="Label" parent="VBoxContainer/HBoxContainer/HBoxContainer2"]
+layout_mode = 2
+text = "In Lobby:"
+label_settings = ExtResource("3_a11lj")
+
+[node name="InLobbyValue" type="Label" parent="VBoxContainer/HBoxContainer/HBoxContainer2"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("LabelSettings_a11lj")
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+
+[node name="LeaveLobby" type="Button" parent="VBoxContainer/HBoxContainer/HBoxContainer3"]
+layout_mode = 2
+text = "Leave Lobby"
+
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_bme6k")
+
+[node name="MessageContainer" type="VBoxContainer" parent="VBoxContainer/PanelContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 2
+
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/HBoxContainer3/LeaveLobby" to="." method="_on_leave_lobby_pressed"]
