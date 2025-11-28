@@ -5,6 +5,7 @@ extends Node3D
 @onready var friends_container: VBoxContainer = %FriendsContainer
 @onready var lobby_info_container: MarginContainer = %LobbyInfoContainer
 @onready var lobby_info: Label = %LobbyInfo
+@onready var member_list: Label = %MemberList
 
 var public_lobby_buttons: Dictionary = {}
 var friend_lobby_buttons: Dictionary = {}
@@ -12,7 +13,13 @@ var friend_lobby_buttons: Dictionary = {}
 
 
 func _ready() -> void:
-	Steam.lobby_match_list.connect(_on_steam_lobby_list_refresh)
+	NetworkManager.public_search_completed.connect(_on_public_search_completed)
+	NetworkManager.friend_search_completed.connect(_on_friend_search_completed)
+	#NetworkManager.lobby_created_success.connect(_on_lobby_create_success)
+	#NetworkManager.lobby_created_fail.connect(_on_lobby_create_fail)
+	#NetworkManager.lobby_joined_success.connect(_on_lobby_joined_success)
+	#NetworkManager.lobby_joined_fail.connect(_on_lobby_joined_fail)
+	NetworkManager.lobby_members_updated.connect(_on_lobby_members_updated)
 
 
 func _process(_delta: float) -> void:
@@ -28,38 +35,37 @@ func update_lobby_information() -> void:
 		lobby_info_container.visible = false
 
 
+func _on_lobby_members_updated() -> void:
+	var memberString: String = ''
+	var members = NetworkManager.steam_lobby_members
+	for i in members:
+		memberString += str('\n', members[i].steam_name, '(', members[i].steam_id, ')')
+	member_list.text = str('Member List:', memberString)
+
+
 func _on_refresh_friends_pressed() -> void:
 	%FriendStatus.text = 'Refreshing lobbies...'
-	
 	for child in friends_container.get_children():
 		child.queue_free()
 	
-	var friendLobbies: Array[int] = []
-	print('loop through friends')
-	for friend in Steam.getUserSteamFriends():
-		if friend.status == Steam.PersonaState.PERSONA_STATE_ONLINE or friend.status == Steam.PersonaState.PERSONA_STATE_INVISIBLE:
-			print('friend is online or invisible')
-			var playing: Dictionary = Steam.getFriendGamePlayed(friend.id)
-			if playing:
-				print('friend is playing game')
-				if playing.id == NetworkManager.STEAM_APP_ID:
-					print('friend is playing THIS game')
-					if str(playing.lobby).is_valid_int():
-						print(str('friend has valid lobby: ', playing.lobby))
-						var lobbyId: int = str(playing.lobby).to_int()
-						friendLobbies.append(lobbyId)
-						if lobbyId > 0 and not friend_lobby_buttons.has(lobbyId):
-							var lobbyName: String = Steam.getLobbyData(lobbyId, 'name')
-							var button: Button = Button.new()
-							button.text = str(lobbyName, ': ', Steam.getNumLobbyMembers(lobbyId), '/', Steam.getLobbyMemberLimit(lobbyId))
-							button.pressed.connect(_on_lobby_button_pressed.bind(lobbyId))
-							friend_lobby_buttons[lobbyId] = button
-							friends_container.add_child(button)
-	# Clean up friend lobby buttons
 	for lobbyId in friend_lobby_buttons.keys():
-		if not friendLobbies.has(lobbyId):
-			friend_lobby_buttons[lobbyId].queue_free()
-			friend_lobby_buttons.erase(lobbyId)
+		friend_lobby_buttons[lobbyId].queue_free()
+		friend_lobby_buttons.erase(lobbyId)
+	NetworkManager.get_steam_friend_lobbies()
+
+
+func _on_friend_search_completed() -> void:
+	var friendLobbies = NetworkManager.friend_lobby_search_results
+	
+	for friendSteamId in friendLobbies.keys():
+		var friendLobbyId: int = friendLobbies[friendSteamId]
+		var lobbyName: String = Steam.getLobbyData(friendLobbyId, 'name')
+		var memberCount: int = Steam.getNumLobbyMembers(friendLobbyId)
+		var maxMemberCount: int = Steam.getLobbyMemberLimit(friendLobbyId)
+		var button: Button = Button.new()
+		button.text = str(lobbyName, ': ', memberCount, '/', maxMemberCount)
+		button.pressed.connect(_on_lobby_button_pressed.bind(friendLobbyId))
+		friend_lobby_buttons[friendLobbyId] = button
 	
 	var lobbyCount = friend_lobby_buttons.size()
 	if lobbyCount > 0:
@@ -68,9 +74,10 @@ func _on_refresh_friends_pressed() -> void:
 		%FriendStatus.text = 'No lobbies available.'
 
 
-func _on_steam_lobby_list_refresh(public_lobbies: Array) -> void:
-	for lobbyId in public_lobbies:
-		
+func _on_public_search_completed() -> void:
+	var publicLobbies = NetworkManager.steam_lobby_search_results
+	
+	for lobbyId in publicLobbies:
 		var lobbyName: String = Steam.getLobbyData(lobbyId, 'name')
 		var memberCount: int = Steam.getNumLobbyMembers(lobbyId)
 		var maxMemberCount: int = Steam.getLobbyMemberLimit(lobbyId)
@@ -79,11 +86,6 @@ func _on_steam_lobby_list_refresh(public_lobbies: Array) -> void:
 		button.pressed.connect(_on_lobby_button_pressed.bind(lobbyId))
 		public_lobby_buttons[lobbyId] = button
 		public_container.add_child(button)
-	# Clean up public lobby buttons
-	for lobbyId in public_lobby_buttons.keys():
-		if not public_lobbies.has(lobbyId):
-			public_lobby_buttons[lobbyId].queue_free()
-			public_lobby_buttons.erase(lobbyId)
 	
 	var lobbyCount = public_lobby_buttons.size()
 	if lobbyCount > 0:
@@ -96,8 +98,11 @@ func _on_refresh_public_pressed() -> void:
 	%PublicStatus.text = 'Refreshing lobbies...'
 	for child in public_container.get_children():
 		child.queue_free()
-	Steam.addRequestLobbyListDistanceFilter(Steam.LOBBY_DISTANCE_FILTER_FAR)
-	Steam.requestLobbyList()
+	
+	for lobbyId in public_lobby_buttons.keys():
+		public_lobby_buttons[lobbyId].queue_free()
+		public_lobby_buttons.erase(lobbyId)
+	NetworkManager.get_steam_lobbies()
 
 
 func _on_lobby_button_pressed(lobby_id: int) -> void:

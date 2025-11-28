@@ -81,7 +81,4 @@ func _on_logged_message(log_text: String) -> void:
 
 
 func _on_leave_lobby_pressed() -> void:
-	# this shold be handled in networking manager
-	multiplayer.multiplayer_peer.close()
-	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-	GameLogger.send_log('Info: disconnecting from Steam lobby')
+	NetworkManager.leave_steam_lobby()

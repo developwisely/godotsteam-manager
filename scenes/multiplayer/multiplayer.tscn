@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://cqtgp44i1sbyw"]
+[gd_scene load_steps=9 format=3 uid="uid://cqtgp44i1sbyw"]
 
 [ext_resource type="PackedScene" uid="uid://bgxptibkwsuar" path="res://prefabs/chat_box/chat_box.tscn" id="1_4wsfi"]
 [ext_resource type="Script" uid="uid://nkvdlk1ni57y" path="res://scenes/multiplayer/multiplayer.gd" id="1_k12yv"]
@@ -11,6 +11,10 @@ font_size = 14
 font_color = Color(0.9340804, 0.9340805, 0.93408036, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_8stwr"]
+font = ExtResource("5_wmqrm")
+font_size = 12
+
+[sub_resource type="LabelSettings" id="LabelSettings_wmqrm"]
 font = ExtResource("5_wmqrm")
 font_size = 12
 
@@ -102,7 +106,6 @@ layout_mode = 2
 
 [node name="LobbyInfoContainer" type="MarginContainer" parent="CanvasLayer"]
 unique_name_in_owner = true
-visible = false
 offset_left = 402.0
 offset_top = 280.0
 offset_right = 546.0
@@ -123,6 +126,14 @@ text = "id: 12345
 name: Squabbler's Lanes
 slots: 1/6"
 label_settings = SubResource("LabelSettings_8stwr")
+
+[node name="MemberList" type="Label" parent="CanvasLayer/LobbyInfoContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Member List
+Squabbler (349257825435345)
+developwisely (485734534534535)"
+label_settings = SubResource("LabelSettings_wmqrm")
 
 [connection signal="pressed" from="CanvasLayer/HostLobby" to="." method="_on_host_lobby_pressed"]
 [connection signal="pressed" from="CanvasLayer/RefreshFriends" to="." method="_on_refresh_friends_pressed"]
